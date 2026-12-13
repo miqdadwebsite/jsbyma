@@ -1,0 +1,26 @@
+---
+import { PortableText } from "astro-portabletext";
+import PortableCode from "./portable/PortableCode.astro";
+import PortableDivider from "./portable/PortableDivider.astro";
+import PortableImage from "./portable/PortableImage.astro";
+import PortableLink from "./portable/PortableLink.astro";
+
+interface Props {
+  value: any[];
+}
+
+const { value = [] } = Astro.props;
+
+const components = {
+  type: {
+    image: PortableImage,
+    codeBlock: PortableCode,
+    divider: PortableDivider,
+  },
+  mark: {
+    link: PortableLink,
+  },
+};
+---
+
+<PortableText value={value} components={components} />

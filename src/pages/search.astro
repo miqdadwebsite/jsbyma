@@ -1,21 +1,18 @@
 ---
-import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { getAllPosts, getImageUrl, getSiteSettings } from '../lib/sanity';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const settings = await getSiteSettings();
+const posts = await getAllPosts();
 ---
 
 <!doctype html>
 <html lang="en" data-theme="light">
 	<head>
-		<BaseHead title={`Search - ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<BaseHead title={`Search - ${settings.siteTitle}`} description={settings.siteDescription} />
 	</head>
 	<body class="bg-base-200">
 		<Header />
@@ -26,41 +23,43 @@ const posts = (await getCollection('blog')).sort(
 
 			<div id="search-results" class="divide-y divide-base-300">
 				{
-					posts.map((post) => (
+					posts.map((post) => {
+						const postThumbUrl = getImageUrl(post.heroImage, { width: 288, height: 192 });
+						return (
 						<a
-							href={`/blog/${post.id}/`}
+							href={`/blog/${post.slug}/`}
 							class="post-list-item flex items-start gap-6 py-8 group no-underline hidden"
 							data-search-card
-							data-title={post.data.title.toLowerCase()}
-							data-description={(post.data.description || "").toLowerCase()}
+							data-title={post.title.toLowerCase()}
+							data-description={(post.description || "").toLowerCase()}
 						>
 							<!-- Left: Content -->
 							<div class="flex-1 min-w-0">
 								<!-- Author / Meta row -->
 								<div class="flex items-center gap-2 mb-3">
 									<span class="badge badge-ghost bg-base-300 badge-sm font-semibold">
-										{post.data.category}
+										{post.category}
 									</span>
 								</div>
 
 								<!-- Title -->
 								<h2 class="post-title text-xl font-bold leading-snug mb-2 transition-colors duration-200">
-									{post.data.title}
+									{post.title}
 								</h2>
 
 								<!-- Description -->
 								<p class="text-sm opacity-60 leading-relaxed line-clamp-2 mb-4">
-									{post.data.description ||
+									{post.description ||
 										"Read more about this topic in the full article."}
 								</p>
 
 								<!-- Footer meta -->
 								<div
 									class="flex items-center gap-4 text-xs opacity-50"
-									data-like-id={post.data.title.replace(/\s+/g, "-").toLowerCase()}
+									data-like-id={post.title.replace(/\s+/g, "-").toLowerCase()}
 								>
 									<span>
-										<FormattedDate date={post.data.pubDate} />
+										<FormattedDate date={post.pubDate} />
 									</span>
 
 									<span class="w-1 h-1 rounded-full bg-current inline-block" />
@@ -73,12 +72,14 @@ const posts = (await getCollection('blog')).sort(
 
 							<!-- Right: Thumbnail -->
 							<div class="shrink-0 w-28 h-20 md:w-36 md:h-24 rounded-lg overflow-hidden bg-base-300">
-								{post.data.heroImage ? (
-									<Image
-										width={288}
-										height={192}
-										src={post.data.heroImage}
-										alt={post.data.title}
+								{postThumbUrl ? (
+									<img
+										width="288"
+										height="192"
+										src={postThumbUrl}
+										alt={post.title}
+										loading="lazy"
+										decoding="async"
 										class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
 									/>
 								) : (
@@ -88,7 +89,7 @@ const posts = (await getCollection('blog')).sort(
 								)}
 							</div>
 						</a>
-					))
+					)})
 				}
 			</div>
 

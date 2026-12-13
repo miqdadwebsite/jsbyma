@@ -1,18 +1,17 @@
 ---
-import AboutHeroImage from "../assets/blog-placeholder-about.webp";
+import PortableTextContent from "../components/PortableTextContent.astro";
 import Layout from "../layouts/BlogPost.astro";
+import { getSiteSettings } from "../lib/sanity";
+
+const settings = await getSiteSettings();
 ---
 
 <Layout
-	title="About Me"
-	description="Sharing knowledge and insights"
-	category="Personal"
-	pubDate={new Date("15 Juli 2026")}
+	title={settings.aboutTitle}
+	description={settings.aboutDescription}
+	category={settings.aboutCategory}
+	pubDate={settings.aboutPubDate}
+	heroImage={settings.aboutHeroImage}
 >
-	<p>
-		Hi, aku MA! Dan ini adalah tempatku sharing apapun, tujuannya adalah
-		sebagai arsip pribadi sekaligus mungkin bisa bermanfaat buat temen-temen
-		yang baca, blog ini juga aku buat untuk berlatih kemampuanku dalam
-		menulis, jadi harap maklum kalo tulisannya masih berantakan ya :)
-	</p>
+	<PortableTextContent value={settings.aboutBody} />
 </Layout>

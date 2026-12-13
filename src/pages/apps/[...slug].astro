@@ -1,20 +1,37 @@
-﻿---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+---
+import PortableTextContent from "../../components/PortableTextContent.astro";
 import AppPost from "../../layouts/AppPost.astro";
+import { getAllApps, type SanityApp } from "../../lib/sanity";
 
 export async function getStaticPaths() {
-  const apps = await getCollection("apps");
+  const apps = await getAllApps();
   return apps.map((app) => ({
-    params: { slug: app.id },
+    params: { slug: app.slug },
     props: app,
   }));
 }
-type Props = CollectionEntry<"apps">;
 
+type Props = SanityApp;
 const app = Astro.props;
-const { Content } = await render(app);
 ---
 
-<AppPost {...app.data}>
-  <Content />
+<AppPost
+  title={app.title}
+  description={app.description}
+  version={app.version}
+  category={app.category}
+  platform={app.platform}
+  downloadUrl={app.downloadUrl}
+  downloadText={app.downloadText}
+  githubUrl={app.githubUrl}
+  size={app.size}
+  pubDate={app.pubDate}
+  updatedDate={app.updatedDate}
+  heroImage={app.heroImage}
+  appIcon={app.appIcon}
+  screenshots={app.screenshots}
+  isFree={app.isFree}
+  isOpenSource={app.isOpenSource}
+>
+  <PortableTextContent value={app.body} />
 </AppPost>

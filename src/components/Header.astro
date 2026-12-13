@@ -1,6 +1,8 @@
 ---
-import { SITE_TITLE } from "../consts";
+import { getSiteSettings } from "../lib/sanity";
 import HeaderLink from "./HeaderLink.astro";
+
+const settings = await getSiteSettings();
 ---
 
 <header class="navbar bg-base-100 shadow-sm px-4 relative z-50">
@@ -32,7 +34,7 @@ import HeaderLink from "./HeaderLink.astro";
 			</ul>
 		</div>
 		<a href="/" class="btn btn-ghost text-xl normal-case no-underline"
-			>JSBYMA</a
+			>{settings.siteShortName}</a
 		>
 	</div>
 	<div class="navbar-center hidden md:flex">

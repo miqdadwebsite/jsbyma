@@ -1,26 +1,23 @@
 ---
-import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
 import BaseHead from "../../components/BaseHead.astro";
 import Footer from "../../components/Footer.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import Header from "../../components/Header.astro";
-import { SITE_TITLE } from "../../consts";
+import { getAllApps, getImageUrl, getSiteSettings } from "../../lib/sanity";
 
-const apps = (await getCollection("apps")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+const settings = await getSiteSettings();
+const apps = await getAllApps();
 
-const categories = ["All", ...new Set(apps.map((a) => a.data.category))];
-const platforms = ["All", ...new Set(apps.flatMap((a) => a.data.platform ?? []))];
+const categories = ["All", ...new Set(apps.map((a) => a.category))];
+const platforms = ["All", ...new Set(apps.flatMap((a) => a.platform ?? []))];
 ---
 
 <!doctype html>
 <html lang="id" data-theme="light">
   <head>
     <BaseHead
-      title={`Apps — ${SITE_TITLE}`}
-      description="Kumpulan aplikasi dan tools gratis buatan JSBYMA. Download langsung, bebas iklan."
+      title={`Apps — ${settings.siteTitle}`}
+      description={`Kumpulan aplikasi dan tools gratis buatan ${settings.siteShortName}. Download langsung, bebas iklan.`}
     />
   </head>
   <body class="bg-base-200 min-h-screen">
@@ -96,23 +93,27 @@ const platforms = ["All", ...new Set(apps.flatMap((a) => a.data.platform ?? []))
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           {
-            apps.map((app) => (
+            apps.map((app) => {
+              const appHeroUrl = getImageUrl(app.heroImage, { width: 480, height: 192 });
+              return (
               <a
-                href={`/apps/${app.id}/`}
+                href={`/apps/${app.slug}/`}
                 class="app-card bg-base-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group no-underline flex flex-col"
-                data-category={app.data.category}
-                data-platforms={JSON.stringify(app.data.platform)}
-                data-date={app.data.pubDate.valueOf()}
+                data-category={app.category}
+                data-platforms={JSON.stringify(app.platform)}
+                data-date={app.pubDate.valueOf()}
                 data-app-card
               >
                 <!-- App Banner / Hero -->
                 <div class="relative h-36 bg-gradient-to-br from-indigo-100 to-purple-100 overflow-hidden">
-                  {app.data.heroImage ? (
-                    <Image
-                      width={480}
-                      height={192}
-                      src={app.data.heroImage}
-                      alt={app.data.title}
+                  {appHeroUrl ? (
+                    <img
+                      width="480"
+                      height="192"
+                      src={appHeroUrl}
+                      alt={app.title}
+                      loading="lazy"
+                      decoding="async"
                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
@@ -121,13 +122,13 @@ const platforms = ["All", ...new Set(apps.flatMap((a) => a.data.platform ?? []))
                     </div>
                   )}
 
-                  {app.data.featured && (
+                  {app.featured && (
                     <span class="absolute top-3 left-3 badge badge-warning badge-sm font-semibold gap-1">
                       ⭐ Featured
                     </span>
                   )}
 
-                  {app.data.isFree && (
+                  {app.isFree && (
                     <span class="absolute top-3 right-3 badge badge-success badge-sm font-semibold">
                       FREE
                     </span>
@@ -139,38 +140,38 @@ const platforms = ["All", ...new Set(apps.flatMap((a) => a.data.platform ?? []))
                   <!-- Title -->
                   <div class="mb-3">
                     <h2 class="app-title font-bold text-base leading-tight line-clamp-1 group-hover:text-primary transition-colors">
-                      {app.data.title}
+                      {app.title}
                     </h2>
-                    <span class="text-xs opacity-50">v{app.data.version}</span>
+                    <span class="text-xs opacity-50">v{app.version}</span>
                   </div>
 
                   <!-- Description -->
                   <p class="text-sm opacity-60 leading-relaxed line-clamp-2 mb-4 flex-1">
-                    {app.data.description}
+                    {app.description}
                   </p>
 
                   <!-- Meta Footer -->
                   <div class="flex items-center justify-between flex-wrap gap-2">
                     <!-- Platform chips -->
                     <div class="flex flex-wrap gap-1">
-                      {(app.data.platform ?? []).map((plat) => (
+                      {(app.platform ?? []).map((plat) => (
                         <span class="badge badge-ghost badge-xs">{plat}</span>
                       ))}
                     </div>
                     <!-- Category -->
                     <span class="badge badge-ghost bg-base-200 badge-sm font-medium">
-                      {app.data.category}
+                      {app.category}
                     </span>
                   </div>
 
                   <!-- Size + Likes + Date -->
                   <div class="flex items-center justify-between mt-3 pt-3 border-t border-base-200 text-xs opacity-60">
                     <div class="flex items-center gap-2">
-                      {app.data.size && <span>📦 {app.data.size}</span>}
-                      {app.data.size && <span class="opacity-40">·</span>}
+                      {app.size && <span>📦 {app.size}</span>}
+                      {app.size && <span class="opacity-40">·</span>}
                       <span
                         class="like-count flex items-center gap-1"
-                        data-like-id={app.data.title.replace(/\s+/g, "-").toLowerCase()}
+                        data-like-id={app.title.replace(/\s+/g, "-").toLowerCase()}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 text-red-500">
                           <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -179,12 +180,12 @@ const platforms = ["All", ...new Set(apps.flatMap((a) => a.data.platform ?? []))
                       </span>
                     </div>
                     <span>
-                      <FormattedDate date={app.data.pubDate} />
+                      <FormattedDate date={app.pubDate} />
                     </span>
                   </div>
                 </div>
               </a>
-            ))
+            )})
           }
         </div>
 

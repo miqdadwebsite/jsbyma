@@ -1,36 +1,21 @@
 ---
-import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
 import BaseHead from "../../components/BaseHead.astro";
 import Footer from "../../components/Footer.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import Header from "../../components/Header.astro";
-import { SITE_DESCRIPTION, SITE_TITLE } from "../../consts";
+import { getAllPosts, getImageUrl, getSiteSettings } from "../../lib/sanity";
 
-const posts = (await getCollection("blog")).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const settings = await getSiteSettings();
+const posts = await getAllPosts();
 
 // Get unique categories
-const categories = ["All", ...new Set(posts.map((p) => p.data.category))];
-
-// Serialize posts for client-side filtering
-const postsData = posts.map((post) => ({
-	id: post.id,
-	title: post.data.title,
-	description:
-		post.data.description ||
-		"Read more about this topic in the full article.",
-	category: post.data.category,
-	pubDate: post.data.pubDate.toISOString(),
-	heroImage: post.data.heroImage ? true : false,
-}));
+const categories = ["All", ...new Set(posts.map((p) => p.category))];
 ---
 
 <!doctype html>
 <html lang="en" data-theme="light">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={settings.siteTitle} description={settings.siteDescription} />
 	</head>
 	<body class="bg-base-200">
 		<Header />
@@ -64,7 +49,7 @@ const postsData = posts.map((post) => ({
 										<span class="ml-1 text-xs opacity-60">
 											{
 												posts.filter(
-													(p) => p.data.category === cat,
+													(p) => p.category === cat,
 												).length
 											}
 										</span>
@@ -90,12 +75,14 @@ const postsData = posts.map((post) => ({
 				<!-- Post List (Medium-style) -->
 				<div id="posts-list" class="divide-y divide-base-300">
 					{
-						posts.map((post, index) => (
+						posts.map((post, index) => {
+							const postThumbUrl = getImageUrl(post.heroImage, { width: 288, height: 192 });
+							return (
 							<a
-								href={`/blog/${post.id}/`}
+								href={`/blog/${post.slug}/`}
 								class="post-list-item flex items-start gap-6 py-8 group no-underline"
-								data-category={post.data.category}
-								data-date={post.data.pubDate.valueOf()}
+								data-category={post.category}
+								data-date={post.pubDate.valueOf()}
 								data-post-card
 								style={index >= 5 ? "display: none;" : ""}
 							>
@@ -104,7 +91,7 @@ const postsData = posts.map((post) => ({
 									<!-- Author / Meta row -->
 									<div class="flex items-center gap-2 mb-3">
 										<span class="badge badge-ghost bg-base-300 badge-sm font-semibold">
-											{post.data.category}
+											{post.category}
 										</span>
 										{index === 0 && (
 											<span class="badge badge-ghost bg-base-300 badge-sm font-semibold">
@@ -115,22 +102,22 @@ const postsData = posts.map((post) => ({
 
 									<!-- Title -->
 									<h2 class="post-title text-xl font-bold leading-snug mb-2 transition-colors duration-200">
-										{post.data.title}
+										{post.title}
 									</h2>
 
 									<!-- Description -->
 									<p class="text-sm opacity-60 leading-relaxed line-clamp-2 mb-4">
-										{post.data.description ||
+										{post.description ||
 											"Read more about this topic in the full article."}
 									</p>
 
 									<!-- Footer meta -->
 									<div
 										class="flex items-center gap-4 text-xs opacity-50"
-										data-like-id={post.data.title.replace(/\s+/g, "-").toLowerCase()}
+										data-like-id={post.title.replace(/\s+/g, "-").toLowerCase()}
 									>
 										<span>
-											<FormattedDate date={post.data.pubDate} />
+											<FormattedDate date={post.pubDate} />
 										</span>
 
 										<span class="w-1 h-1 rounded-full bg-current inline-block" />
@@ -143,12 +130,14 @@ const postsData = posts.map((post) => ({
 
 								<!-- Right: Thumbnail -->
 								<div class="shrink-0 w-28 h-20 md:w-36 md:h-24 rounded-lg overflow-hidden bg-base-300">
-									{post.data.heroImage ? (
-										<Image
-											width={288}
-											height={192}
-											src={post.data.heroImage}
-											alt={post.data.title}
+									{postThumbUrl ? (
+										<img
+											width="288"
+											height="192"
+											src={postThumbUrl}
+											alt={post.title}
+											loading="lazy"
+											decoding="async"
 											class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
 										/>
 									) : (
@@ -158,7 +147,7 @@ const postsData = posts.map((post) => ({
 									)}
 								</div>
 							</a>
-						))
+						)})
 					}
 				</div>
 

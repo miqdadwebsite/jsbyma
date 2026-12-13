@@ -1,20 +1,27 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
-import BlogPost from '../../layouts/BlogPost.astro';
+import PortableTextContent from "../../components/PortableTextContent.astro";
+import BlogPost from "../../layouts/BlogPost.astro";
+import { getAllPosts, type SanityPost } from "../../lib/sanity";
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
+  const posts = await getAllPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: post,
+  }));
 }
-type Props = CollectionEntry<'blog'>;
 
+type Props = SanityPost;
 const post = Astro.props;
-const { Content } = await render(post);
 ---
 
-<BlogPost {...post.data}>
-	<Content />
+<BlogPost
+  title={post.title}
+  description={post.description}
+  category={post.category}
+  pubDate={post.pubDate}
+  updatedDate={post.updatedDate}
+  heroImage={post.heroImage}
+>
+  <PortableTextContent value={post.body} />
 </BlogPost>

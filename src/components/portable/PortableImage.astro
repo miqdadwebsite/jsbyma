@@ -1,0 +1,23 @@
+---
+import { getImageUrl, type SanityImage } from "../../lib/sanity";
+
+interface Props {
+  node: SanityImage;
+}
+
+const { node } = Astro.props;
+const src = getImageUrl(node, { width: 1200, quality: 85 });
+const alt = node?.alt || "";
+const caption = node?.caption;
+---
+
+{src && (
+  <figure class="my-6">
+    <img src={src} alt={alt} loading="lazy" decoding="async" />
+    {caption && (
+      <figcaption class="text-sm text-center opacity-60 mt-2">
+        {caption}
+      </figcaption>
+    )}
+  </figure>
+)}

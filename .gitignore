@@ -10,6 +10,12 @@ node_modules/
 worker/.wrangler/
 worker/node_modules/
 
+# sanity studio
+studio/node_modules/
+studio/.sanity/
+studio/dist/
+studio/.env
+
 # logs
 npm-debug.log*
 yarn-debug.log*

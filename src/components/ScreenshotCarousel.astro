@@ -1,8 +1,12 @@
-﻿---
-import { Image } from "astro:assets";
+---
+interface ScreenshotItem {
+  src: string;
+  thumbSrc?: string;
+  alt?: string;
+}
 
 interface Props {
-  screenshots: ImageMetadata[];
+  screenshots: ScreenshotItem[];
   title: string;
   id: string;
 }
@@ -34,13 +38,14 @@ if (!screenshots || screenshots.length === 0) {
             data-lightbox-trigger={id}
             data-lightbox-index={i}
           >
-            <Image
-              src={img}
-              alt={`${title} screenshot ${i + 1}`}
+            <img
+              src={img.src}
+              alt={img.alt || `${title} screenshot ${i + 1}`}
               width={900}
               height={506}
               class="slide-img"
               loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
             />
           </button>
         </div>
@@ -93,13 +98,14 @@ if (!screenshots || screenshots.length === 0) {
           data-carousel-thumb={id}
           data-thumb-index={i}
         >
-          <Image
-            src={img}
-            alt={`Thumbnail ${i + 1}`}
+          <img
+            src={img.thumbSrc || img.src}
+            alt={img.alt || `Thumbnail ${i + 1}`}
             width={160}
             height={90}
             class="thumb-img"
             loading="lazy"
+            decoding="async"
           />
         </button>
       ))}

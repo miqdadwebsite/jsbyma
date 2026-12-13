@@ -1,27 +1,23 @@
 ---
-import { getCollection } from "astro:content";
-import { Image } from "astro:assets";
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import FormattedDate from "../components/FormattedDate.astro";
-import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { getAllApps, getAllPosts, getImageUrl, getSiteSettings } from "../lib/sanity";
+
+const settings = await getSiteSettings();
 
 // Fetch the 3 most recent blog posts
-const posts = (await getCollection("blog"))
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 3);
+const posts = (await getAllPosts()).slice(0, 3);
 
 // Fetch all applications
-const allApps = (await getCollection("apps")).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const allApps = await getAllApps();
 
 const jsonLd = {
 	"@context": "https://schema.org",
 	"@type": "WebSite",
-	name: SITE_TITLE,
-	description: SITE_DESCRIPTION,
+	name: settings.siteTitle,
+	description: settings.siteDescription,
 	url: "https://jsbyma.my.id",
 	potentialAction: {
 		"@type": "SearchAction",
@@ -33,7 +29,7 @@ const jsonLd = {
 	},
 	publisher: {
 		"@type": "Person",
-		name: "Just Sharing by MA",
+		name: settings.authorName,
 		url: "https://jsbyma.my.id",
 	},
 };
@@ -42,7 +38,7 @@ const jsonLd = {
 <!doctype html>
 <html lang="id" data-theme="light">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={settings.siteTitle} description={settings.siteDescription} />
 		<!-- JSON-LD Structured Data -->
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 	</head>
@@ -89,27 +85,30 @@ const jsonLd = {
 								]}
 							>
 								{allApps.map((app, index) => {
-									const likeId = app.data.title.replace(/\s+/g, "-").toLowerCase();
+									const likeId = app.title.replace(/\s+/g, "-").toLowerCase();
+									const appHeroUrl = getImageUrl(app.heroImage, { width: 480, height: 220 });
 									return (
 										<a
-											href={`/apps/${app.id}/`}
+											href={`/apps/${app.slug}/`}
 											class:list={[
 												"hero-app-card group relative bg-base-200/50 hover:bg-base-100 border border-base-300 hover:border-primary/40 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col no-underline text-base-content",
 												index >= 3 && "hidden",
 											]}
 											data-hero-app-card
 											data-like-id={likeId}
-											data-app-id={app.id}
+											data-app-id={app.slug}
 											data-likes="0"
 										>
 											<!-- Thumbnail / Banner -->
 											<div class="relative h-44 bg-gradient-to-br from-indigo-100/60 to-purple-100/60 dark:from-base-300 dark:to-base-200 overflow-hidden">
-												{app.data.heroImage ? (
-													<Image
-														width={480}
-														height={220}
-														src={app.data.heroImage}
-														alt={app.data.title}
+												{appHeroUrl ? (
+													<img
+														width="480"
+														height="220"
+														src={appHeroUrl}
+														alt={app.title}
+														loading="lazy"
+														decoding="async"
 														class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
 													/>
 												) : (
@@ -162,10 +161,10 @@ const jsonLd = {
 													<!-- Category & Platforms -->
 													<div class="flex items-center justify-between gap-2 mb-2.5">
 														<span class="badge badge-ghost bg-base-300/70 badge-sm font-medium">
-															{app.data.category}
+															{app.category}
 														</span>
 														<div class="flex items-center gap-1">
-															{(app.data.platform ?? []).slice(0, 2).map((plat) => (
+															{(app.platform ?? []).slice(0, 2).map((plat) => (
 																<span class="badge badge-ghost badge-xs opacity-70">
 																	{plat}
 																</span>
@@ -175,18 +174,18 @@ const jsonLd = {
 
 													<!-- App Title -->
 													<h3 class="font-bold text-lg leading-snug group-hover:text-primary transition-colors duration-200 line-clamp-1 mb-1.5">
-														{app.data.title}
+														{app.title}
 													</h3>
 
 													<!-- App Description -->
 													<p class="text-xs md:text-sm opacity-65 leading-relaxed line-clamp-2 mb-4">
-														{app.data.description}
+														{app.description}
 													</p>
 												</div>
 
 												<!-- Footer meta row -->
 												<div class="pt-3 border-t border-base-200 flex items-center justify-between text-xs font-medium">
-													<span class="opacity-50">v{app.data.version}</span>
+													<span class="opacity-50">v{app.version}</span>
 													<span class="text-primary font-semibold inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-200">
 														Lihat Aplikasi
 														<svg
@@ -246,12 +245,14 @@ const jsonLd = {
 				</h2>
 				<div class="divide-y divide-base-300">
 					{
-						posts.map((post, index) => (
+						posts.map((post, index) => {
+							const postThumbUrl = getImageUrl(post.heroImage, { width: 288, height: 192 });
+							return (
 							<a
-								href={`/blog/${post.id}/`}
+								href={`/blog/${post.slug}/`}
 								class="post-list-item flex items-start gap-6 py-8 group no-underline"
-								data-category={post.data.category}
-								data-date={post.data.pubDate.valueOf()}
+								data-category={post.category}
+								data-date={post.pubDate.valueOf()}
 								data-post-card
 							>
 								<!-- Left: Content -->
@@ -259,7 +260,7 @@ const jsonLd = {
 									<!-- Author / Meta row -->
 									<div class="flex items-center gap-2 mb-3">
 										<span class="badge badge-ghost bg-base-300 badge-sm font-semibold">
-											{post.data.category}
+											{post.category}
 										</span>
 										{index === 0 && (
 											<span class="badge badge-ghost bg-base-300 badge-sm font-semibold">
@@ -270,22 +271,22 @@ const jsonLd = {
 
 									<!-- Title -->
 									<h2 class="post-title text-xl font-bold leading-snug mb-2 transition-colors duration-200">
-										{post.data.title}
+										{post.title}
 									</h2>
 
 									<!-- Description -->
 									<p class="text-sm opacity-60 leading-relaxed line-clamp-2 mb-4">
-										{post.data.description ||
+										{post.description ||
 											"Read more about this topic in the full article."}
 									</p>
 
 									<!-- Footer meta -->
 									<div
 										class="flex items-center gap-4 text-xs opacity-50"
-										data-like-id={post.data.title.replace(/\s+/g, "-").toLowerCase()}
+										data-like-id={post.title.replace(/\s+/g, "-").toLowerCase()}
 									>
 										<span>
-											<FormattedDate date={post.data.pubDate} />
+											<FormattedDate date={post.pubDate} />
 										</span>
 
 										<span class="w-1 h-1 rounded-full bg-current inline-block" />
@@ -298,12 +299,14 @@ const jsonLd = {
 
 								<!-- Right: Thumbnail -->
 								<div class="shrink-0 w-28 h-20 md:w-36 md:h-24 rounded-lg overflow-hidden bg-base-300">
-									{post.data.heroImage ? (
-										<Image
-											width={288}
-											height={192}
-											src={post.data.heroImage}
-											alt={post.data.title}
+									{postThumbUrl ? (
+										<img
+											width="288"
+											height="192"
+											src={postThumbUrl}
+											alt={post.title}
+											loading="lazy"
+											decoding="async"
 											class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
 										/>
 									) : (
@@ -313,7 +316,7 @@ const jsonLd = {
 									)}
 								</div>
 							</a>
-						))
+						)})
 					}
 				</div>
 				<div class="flex justify-center mt-12">
