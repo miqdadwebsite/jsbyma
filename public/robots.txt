@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jsbyma.pages.dev/sitemap-index.xml
+Sitemap: https://jsbyma.my.id/sitemap-index.xml

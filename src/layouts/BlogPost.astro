@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import authorAvatar from "../assets/author-avatar.webp";
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import FormattedDate from "../components/FormattedDate.astro";
@@ -32,12 +33,12 @@ const jsonLd = {
 	author: {
 		"@type": "Person",
 		name: "Just Sharing by MA",
-		url: "https://jsbyma.pages.dev",
+		url: "https://jsbyma.my.id",
 	},
 	publisher: {
 		"@type": "Organization",
 		name: "Just Sharing by MA",
-		url: "https://jsbyma.pages.dev",
+		url: "https://jsbyma.my.id",
 	},
 	mainEntityOfPage: {
 		"@type": "WebPage",
@@ -80,7 +81,13 @@ const jsonLd = {
 
 					<!-- Author row -->
 					<div class="author-row">
-						<div class="author-avatar" aria-hidden="true">MA</div>
+						<Image
+							src={authorAvatar}
+							alt="Just Sharing by MA"
+							width={88}
+							height={88}
+							class="author-avatar"
+						/>
 						<div class="author-info">
 							<span class="author-name">Just Sharing by MA</span>
 							<div class="article-meta">
@@ -200,15 +207,9 @@ const jsonLd = {
 				width: 44px;
 				height: 44px;
 				border-radius: 50%;
-				background: linear-gradient(135deg, #1a8917, #0f6b0d);
-				color: #fff;
-				font-size: 14px;
-				font-weight: 700;
-				display: flex;
-				align-items: center;
-				justify-content: center;
+				object-fit: cover;
 				flex-shrink: 0;
-				letter-spacing: 0.5px;
+				border: 1px solid rgba(0, 0, 0, 0.08);
 			}
 
 			.author-info {

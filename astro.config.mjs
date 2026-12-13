@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://jsbyma.pages.dev',
+  site: 'https://jsbyma.my.id',
   integrations: [mdx(), sitemap()],
 
 
